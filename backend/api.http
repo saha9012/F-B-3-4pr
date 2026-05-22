@@ -36,11 +36,20 @@ DELETE http://localhost:3000/api/products/{{id}}
 # Вариант B (с ключом): OpenWeatherMap (требуется API key)
 ########################################################
 
-### Внешнее API (без ключа) — JSONPlaceholder: 1 пост
+### Внешнее API 1 — JSONPlaceholder: один пост
 GET https://jsonplaceholder.typicode.com/posts/1
 
-### Внешнее API (без ключа) — JSONPlaceholder: список пользователей
+### Внешнее API 2 — JSONPlaceholder: список пользователей
 GET https://jsonplaceholder.typicode.com/users
+
+### Внешнее API 3 — JSONPlaceholder: все посты (первые 100)
+GET https://jsonplaceholder.typicode.com/posts
+
+### Внешнее API 4 — JSONPlaceholder: комментарии к посту 1
+GET https://jsonplaceholder.typicode.com/posts/1/comments
+
+### Внешнее API 5 — JSONPlaceholder: один todo
+GET https://jsonplaceholder.typicode.com/todos/1
 
 ### Внешнее API (с ключом) — OpenWeatherMap (подставьте ключ в query)
 # GET https://api.openweathermap.org/data/2.5/weather?q=Moscow&appid={{OWM_KEY}}&units=metric&lang=ru

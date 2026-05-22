@@ -12,11 +12,13 @@ function findById(id) {
   return products.find((p) => p.id === id) || null;
 }
 
-/**
- * TODO (Практика 3): 
- * Добавьте валидацию входных данных: title/category/description/price/stock
- * и правильные статусы 400/404/201.
- */
+function isNonEmptyString(value) {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+function isValidNumber(value) {
+  return typeof value === "number" && !Number.isNaN(value) && value >= 0;
+}
 
 // GET /api/products — список товаров
 router.get("/", (req, res) => {
@@ -34,9 +36,22 @@ router.get("/:id", (req, res) => {
 router.post("/", (req, res) => {
   const { title, category, description, price, stock, rating, imageUrl } = req.body;
 
-  // TODO (студентам): полноценная валидация, иначе можно сохранить "мусор"
-  if (typeof title !== "string" || title.trim() === "") {
-    return res.status(400).json({ error: "title is required (string)" });
+  if (!isNonEmptyString(title)) {
+    return res.status(400).json({ error: "title is required (non-empty string)" });
+  }
+  if (category !== undefined && !isNonEmptyString(category)) {
+    return res.status(400).json({ error: "category must be a non-empty string" });
+  }
+  if (description !== undefined && typeof description !== "string") {
+    return res.status(400).json({ error: "description must be a string" });
+  }
+  const priceNum = Number(price);
+  const stockNum = Number(stock);
+  if (price !== undefined && !isValidNumber(priceNum)) {
+    return res.status(400).json({ error: "price must be a non-negative number" });
+  }
+  if (stock !== undefined && !isValidNumber(stockNum)) {
+    return res.status(400).json({ error: "stock must be a non-negative number" });
   }
 
   const newProduct = {
@@ -44,8 +59,8 @@ router.post("/", (req, res) => {
     title: title.trim(),
     category: typeof category === "string" ? category.trim() : "Без категории",
     description: typeof description === "string" ? description.trim() : "",
-    price: Number(price) || 0,
-    stock: Number(stock) || 0,
+    price: price !== undefined ? priceNum : 0,
+    stock: stock !== undefined ? stockNum : 0,
     rating: rating !== undefined ? Number(rating) : undefined,
     imageUrl: typeof imageUrl === "string" ? imageUrl.trim() : "",
   };
@@ -61,12 +76,38 @@ router.patch("/:id", (req, res) => {
 
   const { title, category, description, price, stock, rating, imageUrl } = req.body;
 
-  // TODO (студентам): валидация PATCH (если поле пришло — проверить)
-  if (title !== undefined) product.title = String(title).trim();
-  if (category !== undefined) product.category = String(category).trim();
-  if (description !== undefined) product.description = String(description).trim();
-  if (price !== undefined) product.price = Number(price);
-  if (stock !== undefined) product.stock = Number(stock);
+  if (title !== undefined) {
+    if (!isNonEmptyString(title)) {
+      return res.status(400).json({ error: "title must be a non-empty string" });
+    }
+    product.title = title.trim();
+  }
+  if (category !== undefined) {
+    if (!isNonEmptyString(category)) {
+      return res.status(400).json({ error: "category must be a non-empty string" });
+    }
+    product.category = category.trim();
+  }
+  if (description !== undefined) {
+    if (typeof description !== "string") {
+      return res.status(400).json({ error: "description must be a string" });
+    }
+    product.description = description.trim();
+  }
+  if (price !== undefined) {
+    const priceNum = Number(price);
+    if (!isValidNumber(priceNum)) {
+      return res.status(400).json({ error: "price must be a non-negative number" });
+    }
+    product.price = priceNum;
+  }
+  if (stock !== undefined) {
+    const stockNum = Number(stock);
+    if (!isValidNumber(stockNum)) {
+      return res.status(400).json({ error: "stock must be a non-negative number" });
+    }
+    product.stock = stockNum;
+  }
   if (rating !== undefined) product.rating = Number(rating);
   if (imageUrl !== undefined) product.imageUrl = String(imageUrl).trim();
 
